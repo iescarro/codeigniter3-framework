@@ -233,6 +233,38 @@ class CI_Input {
 	// --------------------------------------------------------------------
 
 	/**
+	 * Retrieve the Bearer token from the Authorization header
+	 *
+	 * This method attempts to extract a Bearer token from the HTTP request
+	 * Authorization header. It supports both standard and lowercase header
+	 * keys, depending on the server configuration.
+	 *
+	 * Expected header format:
+	 * Authorization: Bearer <token>
+	 *
+	 * @return string|null  The Bearer token if present, otherwise null
+	 */
+	public function bearer_token()
+	{
+		$CI =& get_instance();
+		$headers = $CI->input->request_headers();
+
+		$authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? null;
+
+		if (!$authHeader) {
+			return null;
+		}
+
+		if (preg_match('/Bearer\s(\S+)/', $authHeader, $matches)) {
+			return $matches[1];
+		}
+
+		return null;
+	}
+
+	// --------------------------------------------------------------------
+
+	/**
 	 * Fetch a value from POST, JSON, or GET input
 	 *
 	 * This method checks for a value in the following order:
