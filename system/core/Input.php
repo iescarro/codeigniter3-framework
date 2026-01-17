@@ -276,27 +276,37 @@ class CI_Input {
 	 * @param	mixed	$default	Default value if key is not found
 	 * @return	mixed
 	 */
-	public function flex($key, $default = null)
+	public function flex($key = null, $default = null)
 	{
-		// Try POST first
+		// Decode JSON input once
+		$raw_input = file_get_contents('php://input');
+		$json_data = json_decode($raw_input, true);
+
+		/**
+		 * If no key is provided, return the raw decoded JSON
+		 */
+		if ($key === null) {
+			return is_array($json_data) ? $json_data : $default;
+		}
+
+		// 1. Try POST
 		$post_val = $this->post($key);
-		if (!is_null($post_val)) {
+		if ($post_val !== null) {
 			return $post_val;
 		}
 
-		// Then try JSON input
-		$json_data = json_decode(file_get_contents('php://input'), true);
+		// 2. Try JSON body
 		if (is_array($json_data) && array_key_exists($key, $json_data)) {
 			return $json_data[$key];
 		}
 
-		// Finally, try GET
+		// 3. Try GET
 		$get_val = $this->get($key);
-		if (!is_null($get_val)) {
+		if ($get_val !== null) {
 			return $get_val;
 		}
 
-		// Return default if nothing found
+		// 4. Fallback
 		return $default;
 	}
 
