@@ -78,6 +78,7 @@ class Mail
       $config['smtp_pass'] ?? ''
     )
       ->from($config['from'])
+      ->reply_to($config['reply_to'] ?? '')
       ->to($to);
     return $mailer;
   }
@@ -179,6 +180,16 @@ class SmtpMailer implements IMailer
       $this->mail->setFrom($from['email'], $from['alias']);
     } else {
       $this->mail->setFrom($from);
+    }
+    return $this;
+  }
+
+  function reply_to($reply_to)
+  {
+    if (is_array($reply_to)) {
+      $this->mail->addReplyTo($reply_to['email'], $reply_to['alias']);
+    } else {
+      $this->mail->addReplyTo($reply_to);
     }
     return $this;
   }
