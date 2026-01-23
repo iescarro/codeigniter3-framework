@@ -242,3 +242,87 @@ class DbMailer implements IMailer
     $obj->db->insert('jobs', $email);
   }
 }
+
+class SendgridMailer implements IMailer
+{
+  var $sendgrid_api_key;
+
+  var $to;
+  var $from;
+  var $reply_to;
+  var $type;
+
+  function settings($smtp_host, $smtp_port, $smtp_user, $smtp_pass)
+  {
+    // Server settings
+    // No $smtp_host
+    // No $smtp_port
+    // No $smtp_user
+    $this->sendgrid_api_key = $smtp_pass;
+    return $this;
+  }
+
+  function from($from)
+  {
+    $this->from = $from;
+    return $this;
+  }
+
+  function reply_to($reply_to)
+  {
+    $this->reply_to = $reply_to;
+    return $this;
+  }
+
+  function to($to)
+  {
+    $this->to = $to;
+    return $this;
+  }
+
+  function html($html = true)
+  {
+    $this->type = $html ? 'text/html' : 'text/plain';
+    return $this;
+  }
+
+  function send($message)
+  {
+    $subject = $body = '';
+    if (is_string($message)) {
+      $subject = strip_tags($message);
+      $body = $message;
+    } else if ($message instanceof IMailMessage) {
+      $subject = strip_tags($message->subject);
+      $body = $message->body;
+    }
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, 'https://api.sendgrid.com/v3/mail/send');
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+      'Authorization: Bearer ' . $this->sendgrid_api_key,
+      'Content-Type: application/json'
+    ));
+    // echo  $this->sendgrid_api_key;
+
+    $data = [
+      'personalizations' => [[
+        'to' => [['email' => $this->to]]
+      ]],
+      'from' => ['email' => $this->from],
+      'reply_to' => ['email' => $this->reply_to],
+      'subject' => $subject,
+      'content' => [[
+        'type' => $this->type,
+        'value' => $body
+      ]]
+    ];
+    // print_pre($data);
+
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_exec($ch);
+    curl_close($ch);
+  }
+}
