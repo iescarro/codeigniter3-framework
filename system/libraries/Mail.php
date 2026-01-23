@@ -71,7 +71,12 @@ class Mail
     $config = $mailers[$default_mailer];
     $mailer = ucfirst($default_mailer) . 'Mailer';
     $mailer = new $mailer();
-    $mailer->settings($config['smtp_host'], $config['smtp_port'], $config['smtp_user'], $config['smtp_pass'])
+    $mailer->settings(
+      $config['smtp_host'] ?? '',
+      $config['smtp_port'] ?? '',
+      $config['smtp_user'] ?? '',
+      $config['smtp_pass'] ?? ''
+    )
       ->from($config['from'])
       ->to($to);
     return $mailer;
