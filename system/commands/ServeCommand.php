@@ -64,9 +64,10 @@ class ServeCommand extends Command
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
     $port = $input->getOption('port');
+    $host = '0.0.0.0';
 
-    $output->writeln("Starting PHP development server on localhost:{$port}...");
-    $command = sprintf('php -S localhost:%d -t public', $port);
+    $output->writeln("Starting PHP development server on {$host}:{$port}...");
+    $command = sprintf('php -S %s:%d -t public', $host, $port);
     exec($command, $outputLines, $returnCode);
 
     if ($returnCode === 0) {
