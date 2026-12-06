@@ -12,7 +12,7 @@
   "require": {
     "php": ">=7.2",
     "symfony/console": "^7.1",
-    "phpmailer/phpmailer": "^6.9",
+    "phpmailer/phpmailer": "^7.4",
     "pusher/pusher-php-server": "^7.2",
     "iescarro/php-util": "^0.1"
   },
